@@ -1,4 +1,5 @@
 import os
+from xml.sax.saxutils import escape
 from fastapi import APIRouter, Response
 from database import db
 from models import now_iso
@@ -11,8 +12,8 @@ def base_url() -> str:
 
 
 def url_entry(loc: str, lastmod: str = "") -> str:
-    lm = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
-    return f"<url><loc>{loc}</loc>{lm}</url>"
+    lm = f"<lastmod>{escape(lastmod)}</lastmod>" if lastmod else ""
+    return f"<url><loc>{escape(loc)}</loc>{lm}</url>"
 
 
 @router.get("/robots.txt")
@@ -29,6 +30,10 @@ Disallow: /payment-failure
 Disallow: /cart
 Disallow: /api/downloads/signed/
 Disallow: /api/admin
+Disallow: /api/account
+Disallow: /api/invoices
+Disallow: /api/orders
+Disallow: /api/webhooks
 
 Sitemap: {base}/sitemap.xml
 """
@@ -50,7 +55,7 @@ async def sitemap_pages():
     static_paths = ["", "/research", "/insights", "/research-areas", "/methodology", "/about", "/team",
                      "/enterprise", "/newsletter", "/contact", "/pricing"]
     entries = [url_entry(f"{base}{p}") for p in static_paths]
-    pages = db.pages.find({"noindex": {"$ne": True}}, {"_id": 0})
+    pages = db.pages.find({"noindex": {"$ne": True}, "seo.noindex": {"$ne": True}}, {"_id": 0})
     async for p in pages:
         entries.append(url_entry(f"{base}/legal/{p['slug']}", p.get("updated_at", "")))
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{"".join(entries)}</urlset>'
@@ -61,7 +66,7 @@ async def sitemap_pages():
 async def sitemap_reports():
     base = base_url()
     entries = []
-    cursor = db.reports.find({"status": "published", "allow_indexing": {"$ne": False}}, {"_id": 0})
+    cursor = db.reports.find({"status": "published", "allow_indexing": {"$ne": False}, "seo.noindex": {"$ne": True}}, {"_id": 0})
     async for r in cursor:
         entries.append(url_entry(f"{base}/research/{r['slug']}", r.get("updated_at", r.get("publication_date", ""))))
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{"".join(entries)}</urlset>'
@@ -72,7 +77,7 @@ async def sitemap_reports():
 async def sitemap_insights():
     base = base_url()
     entries = []
-    cursor = db.articles.find({"status": "published"}, {"_id": 0})
+    cursor = db.articles.find({"status": "published", "seo.noindex": {"$ne": True}}, {"_id": 0})
     async for a in cursor:
         entries.append(url_entry(f"{base}/insights/{a['slug']}", a.get("updated_at", a.get("publication_date", ""))))
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{"".join(entries)}</urlset>'
@@ -85,7 +90,7 @@ async def sitemap_research_areas():
     entries = []
     cursor = db.research_areas.find({}, {"_id": 0})
     async for a in cursor:
-        entries.append(url_entry(f"{base}/research-area/{a['slug']}"))
+        entries.append(url_entry(f"{base}/research-area/{a['slug']}", a.get("updated_at", a.get("created_at", ""))))
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{"".join(entries)}</urlset>'
     return Response(content=xml, media_type="application/xml")
 
@@ -96,6 +101,6 @@ async def sitemap_authors():
     entries = []
     cursor = db.authors.find({}, {"_id": 0})
     async for a in cursor:
-        entries.append(url_entry(f"{base}/author/{a['slug']}"))
+        entries.append(url_entry(f"{base}/author/{a['slug']}", a.get("updated_at", a.get("created_at", ""))))
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{"".join(entries)}</urlset>'
     return Response(content=xml, media_type="application/xml")

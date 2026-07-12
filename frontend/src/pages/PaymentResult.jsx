@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import SEO from "@/components/seo/SEO";
 
 const CONFIG = {
   success: { icon: CheckCircle2, title: "Payment Successful", body: "Your purchase is confirmed. The report is now available in your Download Library.", cta: "Go to Download Library", to: "/account/library" },
@@ -13,6 +14,7 @@ export default function PaymentResult({ status }) {
   const Icon = cfg.icon;
   return (
     <div className="max-w-md mx-auto px-4 py-24 text-center" data-testid={`payment-${status}-page`}>
+      <SEO title={cfg.title} noindex nofollow canonical={`/payment-${status}`} />
       <Icon size={48} className={status === "success" ? "text-fm-accent mx-auto" : status === "failure" ? "text-fm-accent mx-auto" : "text-fm-muted mx-auto"} />
       <h1 className="font-serif text-2xl mt-6">{cfg.title}</h1>
       <p className="text-fm-muted mt-3">{cfg.body}</p>

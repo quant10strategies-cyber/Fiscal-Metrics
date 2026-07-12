@@ -18,11 +18,40 @@ export default function ReportDetail() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    api.get(`/reports/${slug}`).then((r) => setReport(r.data)).catch(() => setNotFound(true));
-  }, [slug]);
+    api.get(`/reports/${slug}`).then((r) => {
+      setReport(r.data);
+      if (r.data.slug !== slug) navigate(`/research/${r.data.slug}`, { replace: true });
+    }).catch(() => setNotFound(true));
+  }, [slug, navigate]);
 
   if (notFound) return <div className="max-w-3xl mx-auto px-4 py-24 text-center" data-testid="report-not-found">Report not found.</div>;
   if (!report) return <div className="py-24 text-center text-fm-muted">Loading...</div>;
+
+  const siteBase = process.env.REACT_APP_BACKEND_URL || "";
+  const canonicalPath = `/research/${report.slug}`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: report.title,
+      description: report.seo?.meta_description || report.short_excerpt || "",
+      author: report.lead_author ? { "@type": "Person", name: report.lead_author } : { "@type": "Organization", name: "Fiscal Metrics" },
+      publisher: { "@type": "Organization", name: "Fiscal Metrics", logo: { "@type": "ImageObject", url: `${siteBase}/apple-touch-icon.png` } },
+      datePublished: report.publication_date || undefined,
+      dateModified: report.updated_at || report.publication_date || undefined,
+      image: report.cover_image ? [`${siteBase}/api/media/file/${report.cover_image}`] : undefined,
+      mainEntityOfPage: `${siteBase}${canonicalPath}`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteBase },
+        { "@type": "ListItem", position: 2, name: "Research", item: `${siteBase}/research` },
+        { "@type": "ListItem", position: 3, name: report.title, item: `${siteBase}${canonicalPath}` },
+      ],
+    },
+  ];
 
   const download = async (type = "full", overrideEmail = null) => {
     setBusy(true);
@@ -85,7 +114,20 @@ export default function ReportDetail() {
 
   return (
     <div data-testid="report-detail-page">
-      <SEO title={report.title} description={report.seo?.meta_description || report.short_excerpt} canonical={`/research/${report.slug}`} ogImage={report.social_image || report.cover_image} type="article" noindex={report.seo?.noindex} />
+      <SEO
+        title={report.seo?.meta_title || report.title}
+        description={report.seo?.meta_description || report.short_excerpt}
+        canonical={report.seo?.canonical_url || canonicalPath}
+        ogImage={report.seo?.og_image || report.social_image || report.cover_image}
+        ogTitle={report.seo?.og_title}
+        ogDescription={report.seo?.og_description}
+        twitterTitle={report.seo?.twitter_title}
+        twitterDescription={report.seo?.twitter_description}
+        type="article"
+        noindex={report.seo?.noindex || report.allow_indexing === false}
+        nofollow={report.seo?.nofollow}
+        jsonLd={jsonLd}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid lg:grid-cols-[1fr_340px] gap-12">
         <div>
           <nav className="text-xs text-fm-muted mb-4" aria-label="Breadcrumb">

@@ -37,12 +37,13 @@ export default function AdminArticleEditor() {
   const save = async () => {
     setBusy(true);
     try {
+      const payload = Object.fromEntries(Object.keys(EMPTY).map((k) => [k, form[k]]));
       if (isNew) {
-        const { data } = await api.post("/articles", form);
+        const { data } = await api.post("/articles", payload);
         toast.success("Insight created.");
         navigate(`/admin/articles/${data.id}`);
       } else {
-        await api.put(`/articles/${id}`, form);
+        await api.put(`/articles/${id}`, payload);
         toast.success("Insight saved.");
       }
     } catch (err) {

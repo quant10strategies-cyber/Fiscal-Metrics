@@ -15,6 +15,7 @@ export default function ReportCard({ report }) {
           <img
             src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${report.cover_image}`}
             alt={report.alt_text || report.title}
+            loading="lazy"
             className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-500"
           />
         ) : (

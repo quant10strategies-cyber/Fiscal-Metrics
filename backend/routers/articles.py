@@ -40,11 +40,13 @@ async def admin_list_articles(user: dict = Depends(require_admin_tier())):
 async def get_article(slug: str, user: dict = Depends(get_optional_user)):
     article = await db.articles.find_one({"slug": slug}, {"_id": 0})
     if not article:
+        article = await db.articles.find_one({"previous_slugs": slug, "status": "published"}, {"_id": 0})
+    if not article:
         raise HTTPException(status_code=404, detail="Article not found")
     is_admin = user and user["role"] != "user"
     if article["status"] != "published" and not is_admin:
         raise HTTPException(status_code=404, detail="Article not found")
-    await db.articles.update_one({"slug": slug}, {"$inc": {"view_count": 1}})
+    await db.articles.update_one({"id": article["id"]}, {"$inc": {"view_count": 1}})
     return article
 
 
@@ -72,12 +74,20 @@ async def update_article(article_id: str, payload: ArticleIn, user: dict = Depen
     data = payload.model_dump()
     data["body_html"] = sanitize_html(data.get("body_html", ""))
     slug = slugify(data.get("slug") or existing["slug"])
-    if slug != existing["slug"] and await db.articles.find_one({"slug": slug, "id": {"$ne": article_id}}):
-        slug = existing["slug"]
+    slug_changed = False
+    if slug != existing["slug"]:
+        if await db.articles.find_one({"slug": slug, "id": {"$ne": article_id}}):
+            slug = existing["slug"]
+        else:
+            slug_changed = True
     if user["role"] == "author" and data["status"] in {"published", "approved"}:
         data["status"] = "in_review"
+    prev_slugs = list(existing.get("previous_slugs") or [])
+    if slug_changed and existing["slug"] not in prev_slugs:
+        prev_slugs.append(existing["slug"])
+    prev_slugs = [s for s in prev_slugs if s != slug]
     await db.revisions.insert_one({"id": new_id(), "resource_type": "article", "resource_id": article_id, "snapshot": existing, "created_at": now_iso()})
-    await db.articles.update_one({"id": article_id}, {"$set": {**data, "slug": slug, "updated_at": now_iso()}})
+    await db.articles.update_one({"id": article_id}, {"$set": {**data, "slug": slug, "previous_slugs": prev_slugs, "updated_at": now_iso()}})
     await log_action(user["id"], "article_updated", "article", article_id)
     return await db.articles.find_one({"id": article_id}, {"_id": 0})
 

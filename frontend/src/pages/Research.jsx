@@ -108,16 +108,20 @@ export default function Research() {
 
           {data.pages > 1 && (
             <nav className="flex justify-center gap-2 mt-10" aria-label="Pagination" data-testid="research-pagination">
-              {Array.from({ length: data.pages }, (_, i) => i + 1).map((p) => (
-                <button
-                  key={p}
-                  data-testid={`pagination-page-${p}`}
-                  onClick={() => updateParam("page", String(p))}
-                  className={`w-9 h-9 text-sm border ${p === page ? "bg-fm-ink text-white border-fm-ink" : "border-fm-borderLight hover:border-fm-ink"}`}
-                >
-                  {p}
-                </button>
-              ))}
+              {Array.from({ length: data.pages }, (_, i) => i + 1).map((p) => {
+                const next = new URLSearchParams(params);
+                next.set("page", String(p));
+                return (
+                  <Link
+                    key={p}
+                    to={`/research?${next.toString()}`}
+                    data-testid={`pagination-page-${p}`}
+                    className={`w-9 h-9 flex items-center justify-center text-sm border ${p === page ? "bg-fm-ink text-white border-fm-ink" : "border-fm-borderLight hover:border-fm-ink"}`}
+                  >
+                    {p}
+                  </Link>
+                );
+              })}
             </nav>
           )}
         </div>

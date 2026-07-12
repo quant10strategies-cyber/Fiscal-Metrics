@@ -83,6 +83,7 @@ class ReportIn(BaseModel):
     faqs: List[Dict[str, Any]] = Field(default_factory=list)
     related_reports: List[str] = Field(default_factory=list)
     related_insights: List[str] = Field(default_factory=list)
+    previous_slugs: List[str] = Field(default_factory=list)
 
     cover_image: Optional[str] = ""
     thumbnail_image: Optional[str] = ""
@@ -143,6 +144,7 @@ class ArticleIn(BaseModel):
     faqs: List[Dict[str, Any]] = Field(default_factory=list)
     related_articles: List[str] = Field(default_factory=list)
     related_reports: List[str] = Field(default_factory=list)
+    previous_slugs: List[str] = Field(default_factory=list)
     status: str = Field(default="draft")
     featured: bool = False
     homepage: bool = False
@@ -296,6 +298,7 @@ class SiteSettingsIn(BaseModel):
     countries_compared: Optional[int] = None
     data_points_analysed: Optional[int] = None
     ga4_id: Optional[str] = None
+    gtm_id: Optional[str] = None
     gsc_verification: Optional[str] = None
     bing_verification: Optional[str] = None
     clarity_id: Optional[str] = None

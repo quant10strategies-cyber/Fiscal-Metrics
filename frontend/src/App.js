@@ -5,6 +5,8 @@ import "@/App.css";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import SiteSchema from "@/components/seo/SiteSchema";
+import TrackingScripts from "@/components/seo/TrackingScripts";
 
 import Home from "@/pages/Home";
 import Research from "@/pages/Research";
@@ -53,6 +55,7 @@ import ProtectedRoute from "@/components/site/ProtectedRoute";
 function PublicLayout({ children }) {
   return (
     <div className="min-h-screen flex flex-col bg-fm-bg">
+      <SiteSchema />
       <Header />
       <main id="main-content" className="flex-1">{children}</main>
       <Footer />
@@ -122,6 +125,7 @@ function App() {
     <HelmetProvider>
       <BrowserRouter>
         <AuthProvider>
+          <TrackingScripts />
           <AppRoutes />
           <Toaster position="top-right" richColors closeButton />
         </AuthProvider>

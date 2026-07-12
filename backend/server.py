@@ -13,7 +13,7 @@ from rate_limit import limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 
-from routers import auth, reports, articles, research_areas, media, downloads, orders, webhooks, pages, seo, search, forms, admin, account, public_settings, invoices
+from routers import auth, reports, articles, research_areas, media, downloads, orders, webhooks, pages, seo, search, forms, admin, account, public_settings, invoices, prerender
 from seed_data import seed_all
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -39,13 +39,13 @@ async def security_headers(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    if request.url.path.startswith("/api/downloads/signed"):
+    if request.url.path.startswith("/api/downloads/signed") or "/invoices/" in request.url.path:
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
         response.headers["Cache-Control"] = "no-store"
     return response
 
 
-for router in [auth.router, reports.router, articles.router, research_areas.router, media.router, downloads.router, orders.router, webhooks.router, pages.router, seo.router, search.router, forms.router, admin.router, account.router, public_settings.router, invoices.router]:
+for router in [auth.router, reports.router, articles.router, research_areas.router, media.router, downloads.router, orders.router, webhooks.router, pages.router, seo.router, search.router, forms.router, admin.router, account.router, public_settings.router, invoices.router, prerender.router]:
     app.include_router(router)
 
 

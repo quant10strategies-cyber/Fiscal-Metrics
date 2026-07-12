@@ -51,7 +51,7 @@ export default function AdminReportEditor() {
   const save = async () => {
     setBusy(true);
     try {
-      const payload = { ...form };
+      const payload = Object.fromEntries(Object.keys(EMPTY).map((k) => [k, form[k]]));
       if (isNew) {
         const { data } = await api.post("/reports", payload);
         toast.success("Report created.");

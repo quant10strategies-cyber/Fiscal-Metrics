@@ -1,0 +1,29 @@
+{
+  "summary": "Full regression + verification pass of the SEO audit batch. Created /app/backend/tests/test_seo_audit.py (17 tests, all passing) covering sitemap/robots validity, bot-vs-browser dynamic rendering split, bot 404s, and CMS 422-fix payload logic. Separately verified via raw curl+python: 301 redirect on slug rename for Googlebot UA + API client-side fallback (both correct, slug restored to 'india-audit-quality-outlook-2026'). Verified via live Playwright browser automation against the preview URL: (1) admin edit of an EXISTING report (subtitle + SEO Title/Meta Description) saves successfully with 'Report saved.' toast, NO 422 - confirmed the public detail page then shows the custom SEO title in <title> and exactly ONE <meta name='description'> tag with the custom value (no duplicate from index.html, which no longer contains the static placeholder) - then cleared SEO fields and restored original subtitle; (2) admin edit of an EXISTING article (excerpt) saves with 'Insight saved.' toast, no 422, restored; (3) mobile viewport (390x844) on homepage and report detail: no horizontal overflow, hamburger visible, desktop nav hidden, tapping hamburger opens full mobile nav panel with all links; (4) general smoke test: demo user login -> /account loads, Buy button on a premium report correctly routes to /checkout/<slug> showing pre-filled name/email and correct order summary (report title + INR price), zero console errors throughout. Pagination on /research verified via code review (Research.jsx uses <Link to=...> gated behind data.pages>1) - could not visually exercise page 2 since exactly 12 published reports fit within page_size=12 (pages=1), but code is structurally correct and crawlable.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_seo_audit.py", "/app/test_reports/pytest/pytest_seo_audit.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "prerender.py cleanly separates bot HTML rendering from the SPA; status codes (200/404/301) verified correct for homepage, report detail, bad path, bad slug, and renamed-slug scenarios.",
+    "AdminReportEditor.jsx/AdminArticleEditor.jsx EMPTY-key-based payload filtering correctly excludes DB-only fields (id, view_count, created_at, etc.) AND previous_slugs (which isn't in EMPTY at all, relying on backend default_factory=list) - confirmed no 422 on real edits.",
+    "index.html static meta description placeholder removal confirmed via DOM inspection - exactly 1 meta[name=description] tag present on report detail page, no shadowing.",
+    "seo.py sitemap generation and robots.txt confirmed correct and well-escaped XML.",
+    "Minor observation (not a bug): raw API PUT with the full fetched object (all DB fields included) still legitimately 422s at the Pydantic layer - this is by design since the fix lives in the frontend's payload-building logic, not a backend schema relaxation. Documented as a passing regression test (test_edit_existing_report_full_payload_reproduces_422) to prevent future confusion."
+  ],
+  "updated_files": ["/app/backend/tests/test_seo_audit.py"],
+  "success_rate": {"backend": "100% (17/17 pytest)", "frontend": "100% (all Playwright flows passed)"},
+  "test_credentials": "admin@fiscalmetrics.example / ADMIN_PASSWORD from backend/.env (used successfully); reader@fiscalmetrics.example / Reader@Demo2026 (used successfully)",
+  "seed_data_creation": "None - reused existing seeded reports/articles. All test mutations (subtitle [PWTEST] suffix, SEO title/description, slug rename to '-test', article excerpt suffix) were reverted to original clean state after verification.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "This session's SEO/CMS batch is fully verified end-to-end (backend curl/pytest + real browser UI flows) with zero bugs found. State restored: report slug='india-audit-quality-outlook-2026', empty SEO title/description, subtitle unchanged; article excerpt unchanged. /app/backend/tests/test_seo_audit.py can be reused as a regression suite for future SEO-related changes (sitemap/robots/prerender/CMS-422/bot-vs-browser). Not yet covered in this pass: Twitter/LinkedIn bot UA variants specifically (only Googlebot UA tested, but prerender.py logic is UA-agnostic once setupProxy.js routes it, so risk is low), GTM/GA4/GSC script injection (TrackingScripts.jsx/SiteSchema.jsx) - not explicitly tested this round, and PDF SEO / X-Robots-Tag headers were previously self-verified by main agent via curl but not re-verified by this testing agent.",
+  "rca of the issue": "No bugs found in this iteration - full pass. All previously reported fixes (422 CMS edit bug, duplicate meta description, bot dynamic rendering, 301 slug redirect, pagination href) verified working correctly."
+}

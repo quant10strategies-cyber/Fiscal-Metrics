@@ -60,6 +60,7 @@ export default function AdminSettings() {
 
       <Section title="Analytics & Search Engine Integrations">
         <TextField label="Google Analytics 4 Measurement ID" value={settings.ga4_id} onChange={(v) => set("ga4_id", v)} testId="settings-ga4-id" />
+        <TextField label="Google Tag Manager Container ID" value={settings.gtm_id} onChange={(v) => set("gtm_id", v)} testId="settings-gtm-id" />
         <TextField label="Google Search Console Verification" value={settings.gsc_verification} onChange={(v) => set("gsc_verification", v)} testId="settings-gsc-verification" />
         <TextField label="Bing Webmaster Verification" value={settings.bing_verification} onChange={(v) => set("bing_verification", v)} testId="settings-bing-verification" />
         <TextField label="Microsoft Clarity ID" value={settings.clarity_id} onChange={(v) => set("clarity_id", v)} testId="settings-clarity-id" />

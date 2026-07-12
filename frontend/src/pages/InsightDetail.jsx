@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "@/lib/api";
 import SEO from "@/components/seo/SEO";
 import AccessBadge from "@/components/site/AccessBadge";
@@ -10,10 +10,14 @@ export default function InsightDetail() {
   const [article, setArticle] = useState(null);
   const [report, setReport] = useState(null);
   const [notFound, setNotFound] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    api.get(`/articles/${slug}`).then((r) => setArticle(r.data)).catch(() => setNotFound(true));
-  }, [slug]);
+    api.get(`/articles/${slug}`).then((r) => {
+      setArticle(r.data);
+      if (r.data.slug !== slug) navigate(`/insights/${r.data.slug}`, { replace: true });
+    }).catch(() => setNotFound(true));
+  }, [slug, navigate]);
 
   useEffect(() => {
     if (article?.related_report) {
@@ -28,9 +32,48 @@ export default function InsightDetail() {
     free: "Download Free Report", premium: "Buy Report", members: "Access with Membership", enterprise: "Request Enterprise Access",
   };
 
+  const siteBase = process.env.REACT_APP_BACKEND_URL || "";
+  const canonicalPath = `/insights/${article.slug}`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: article.title,
+      description: article.seo?.meta_description || article.excerpt || "",
+      author: article.author ? { "@type": "Person", name: article.author } : { "@type": "Organization", name: "Fiscal Metrics" },
+      publisher: { "@type": "Organization", name: "Fiscal Metrics", logo: { "@type": "ImageObject", url: `${siteBase}/apple-touch-icon.png` } },
+      datePublished: article.publication_date || undefined,
+      dateModified: article.updated_date || article.publication_date || undefined,
+      image: article.featured_image ? [`${siteBase}/api/media/file/${article.featured_image}`] : undefined,
+      mainEntityOfPage: `${siteBase}${canonicalPath}`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteBase },
+        { "@type": "ListItem", position: 2, name: "Insights", item: `${siteBase}/insights` },
+        { "@type": "ListItem", position: 3, name: article.title, item: `${siteBase}${canonicalPath}` },
+      ],
+    },
+  ];
+
   return (
     <div data-testid="insight-detail-page">
-      <SEO title={article.title} description={article.seo?.meta_description || article.excerpt} canonical={`/insights/${article.slug}`} ogImage={article.social_image || article.featured_image} type="article" noindex={article.seo?.noindex} />
+      <SEO
+        title={article.seo?.meta_title || article.title}
+        description={article.seo?.meta_description || article.excerpt}
+        canonical={article.seo?.canonical_url || canonicalPath}
+        ogImage={article.seo?.og_image || article.social_image || article.featured_image}
+        ogTitle={article.seo?.og_title}
+        ogDescription={article.seo?.og_description}
+        twitterTitle={article.seo?.twitter_title}
+        twitterDescription={article.seo?.twitter_description}
+        type="article"
+        noindex={article.seo?.noindex}
+        nofollow={article.seo?.nofollow}
+        jsonLd={jsonLd}
+      />
       <article className="max-w-3xl mx-auto px-4 sm:px-6 py-14">
         <nav className="text-xs text-fm-muted mb-4"><Link to="/insights" className="hover:text-fm-accent">Insights</Link> / <span>{article.title}</span></nav>
         <span className="text-xs font-bold uppercase tracking-widest text-fm-accent">{(article.research_area || "").replace(/-/g, " ")}</span>

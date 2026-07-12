@@ -81,12 +81,14 @@ async def get_featured():
 async def get_report(slug: str, user: dict = Depends(get_optional_user)):
     report = await db.reports.find_one({"slug": slug}, PUBLIC_PROJECTION)
     if not report:
+        report = await db.reports.find_one({"previous_slugs": slug, "status": "published"}, PUBLIC_PROJECTION)
+    if not report:
         raise HTTPException(status_code=404, detail="Report not found")
     is_admin = user and (user["role"] in {"super_admin", "admin", "editor", "reviewer", "author"})
     if report["status"] != "published" and not is_admin:
         if not (report["status"] == "scheduled" and report.get("scheduled_publish_at", "") <= now_iso()):
             raise HTTPException(status_code=404, detail="Report not found")
-    await db.reports.update_one({"slug": slug}, {"$inc": {"view_count": 1}})
+    await db.reports.update_one({"id": report["id"]}, {"$inc": {"view_count": 1}})
     return public_report_view(report)
 
 
@@ -122,10 +124,13 @@ async def update_report(report_id: str, payload: ReportIn, user: dict = Depends(
         raise HTTPException(status_code=403, detail="Not permitted to change report price")
     data = payload.model_dump()
     slug = slugify(data.get("slug") or existing["slug"])
+    slug_changed = False
     if slug != existing["slug"]:
         clash = await db.reports.find_one({"slug": slug, "id": {"$ne": report_id}})
         if clash:
             slug = existing["slug"]
+        else:
+            slug_changed = True
     if user["role"] == "author" and data["status"] in {"published", "approved"}:
         data["status"] = "in_review"
 
@@ -134,7 +139,12 @@ async def update_report(report_id: str, payload: ReportIn, user: dict = Depends(
     price_changed = data.get("regular_price") != existing.get("regular_price")
     pdf_changed = data.get("full_pdf") != existing.get("full_pdf")
 
-    update_doc = {**data, "slug": slug, "updated_at": now_iso()}
+    prev_slugs = list(existing.get("previous_slugs") or [])
+    if slug_changed and existing["slug"] not in prev_slugs:
+        prev_slugs.append(existing["slug"])
+    prev_slugs = [s for s in prev_slugs if s != slug]
+
+    update_doc = {**data, "slug": slug, "previous_slugs": prev_slugs, "updated_at": now_iso()}
     await db.reports.update_one({"id": report_id}, {"$set": update_doc})
     await log_action(user["id"], "report_updated", "report", report_id)
     if price_changed:

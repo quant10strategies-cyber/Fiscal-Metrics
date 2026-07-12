@@ -43,4 +43,4 @@ async def _serve_invoice(invoice: dict):
     if not path.exists():
         raise HTTPException(status_code=404, detail="Invoice file not found on server")
     filename = f"Invoice-{invoice['invoice_number'].replace('/', '-')}.pdf"
-    return FileResponse(path, filename=filename, media_type="application/pdf")
+    return FileResponse(path, filename=filename, media_type="application/pdf", headers={"X-Robots-Tag": "noindex, nofollow"})

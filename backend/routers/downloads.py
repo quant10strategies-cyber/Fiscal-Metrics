@@ -98,4 +98,4 @@ async def download_signed_file(request: Request, token: str):
     path = directory / media["filename"]
     if not path.exists():
         raise HTTPException(status_code=404, detail="File not found on server")
-    return FileResponse(path, filename=media.get("original_name", media["filename"]), media_type="application/pdf")
+    return FileResponse(path, filename=media.get("original_name", media["filename"]), media_type="application/pdf", headers={"X-Robots-Tag": "noindex, nofollow"})

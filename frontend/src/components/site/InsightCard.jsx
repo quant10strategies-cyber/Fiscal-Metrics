@@ -12,6 +12,7 @@ export default function InsightCard({ article }) {
           <img
             src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${article.featured_image}`}
             alt={article.image_alt_text || article.title}
+            loading="lazy"
             className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-500"
           />
         ) : (
