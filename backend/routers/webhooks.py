@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request, HTTPException
 from database import db
 from models import new_id, now_iso
 from audit import log_action
+from invoice_service import create_and_send_invoice
 
 router = APIRouter(prefix="/api/webhooks", tags=["webhooks"])
 
@@ -45,6 +46,10 @@ async def razorpay_webhook(request: Request):
                     "id": new_id(), "user_id": order["user_id"], "report_id": order["report_id"], "order_id": order["id"],
                     "status": "active", "granted_at": now_iso(),
                 })
+            buyer = await db.users.find_one({"id": order["user_id"]})
+            if buyer:
+                refreshed_order = await db.orders.find_one({"id": order["id"]})
+                await create_and_send_invoice(refreshed_order, order.get("billing_email") or buyer["email"], order.get("billing_name") or buyer["name"])
 
     elif event_type == "payment.failed":
         payment_entity = payload.get("payment", {}).get("entity", {})

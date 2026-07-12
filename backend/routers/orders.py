@@ -5,6 +5,7 @@ from database import db
 from models import CreateOrderIn, VerifyPaymentIn, new_id, now_iso
 from deps import get_current_user
 from email_service import send_purchase_confirmation
+from invoice_service import create_and_send_invoice
 from rate_limit import limiter
 from audit import log_action
 
@@ -118,6 +119,8 @@ async def verify_payment(request: Request, payload: VerifyPaymentIn, user: dict 
             await db.reports.update_one({"id": order["report_id"]}, {"$inc": {"purchase_count": 1}})
         await send_purchase_confirmation(order["billing_email"] or user["email"], order["report_title"], order["id"])
         await log_action(user["id"], "payment_verified", "order", order["id"])
+        refreshed_order = await db.orders.find_one({"id": order["id"]})
+        await create_and_send_invoice(refreshed_order, order["billing_email"] or user["email"], order["billing_name"] or user["name"])
 
     return {"detail": "Payment verified", "report_slug": order["report_slug"]}
 

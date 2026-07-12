@@ -305,3 +305,7 @@ class SiteSettingsIn(BaseModel):
     linkedin_insight_enabled: Optional[bool] = None
     featured_report_slug: Optional[str] = None
     razorpay_mode: Optional[str] = None
+    seller_gstin: Optional[str] = None
+    seller_state: Optional[str] = None
+    seller_address: Optional[str] = None
+    gst_rate: Optional[float] = None

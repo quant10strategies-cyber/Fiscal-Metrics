@@ -107,11 +107,14 @@ function SavedTab() {
 function OrdersTab() {
   const [orders, setOrders] = useState([]);
   useEffect(() => { api.get("/orders/my").then((r) => setOrders(r.data)); }, []);
+  const downloadInvoice = (invoiceId) => {
+    window.location.href = `${process.env.REACT_APP_BACKEND_URL}/api/account/invoices/${invoiceId}/download`;
+  };
   return (
     <div data-testid="account-orders-tab">
       {orders.length === 0 ? <p className="text-fm-muted">No orders yet.</p> : (
         <table className="w-full text-sm bg-white border border-fm-borderLight">
-          <thead><tr className="border-b border-fm-borderLight text-left text-xs uppercase text-fm-muted"><th className="p-3">Report</th><th className="p-3">Amount</th><th className="p-3">Status</th><th className="p-3">Date</th></tr></thead>
+          <thead><tr className="border-b border-fm-borderLight text-left text-xs uppercase text-fm-muted"><th className="p-3">Report</th><th className="p-3">Amount</th><th className="p-3">Status</th><th className="p-3">Date</th><th className="p-3">Invoice</th></tr></thead>
           <tbody>
             {orders.map((o) => (
               <tr key={o.id} className="border-b border-fm-borderLight" data-testid={`order-row-${o.id}`}>
@@ -119,6 +122,11 @@ function OrdersTab() {
                 <td className="p-3">₹{(o.amount / 100).toLocaleString("en-IN")}</td>
                 <td className="p-3 capitalize">{o.status}</td>
                 <td className="p-3">{new Date(o.created_at).toLocaleDateString("en-IN")}</td>
+                <td className="p-3">
+                  {o.invoice_id ? (
+                    <button onClick={() => downloadInvoice(o.invoice_id)} data-testid={`download-invoice-${o.id}`} className="text-fm-accent hover:underline">Download Invoice</button>
+                  ) : <span className="text-fm-muted">—</span>}
+                </td>
               </tr>
             ))}
           </tbody>

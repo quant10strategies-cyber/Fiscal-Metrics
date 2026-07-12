@@ -33,3 +33,7 @@ async def create_indexes():
     await db.media.create_index("id", unique=True)
     await db.audit_logs.create_index([("created_at", -1)])
     await db.redirects.create_index("from_path", unique=True)
+    await db.invoices.create_index("id", unique=True)
+    await db.invoices.create_index("order_id", unique=True)
+    await db.invoices.create_index("user_id")
+    await db.invoices.create_index("invoice_number", unique=True)

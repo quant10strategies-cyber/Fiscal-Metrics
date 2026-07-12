@@ -4,11 +4,12 @@ import smtplib
 import ssl
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.mime.application import MIMEApplication
 
 logger = logging.getLogger("email_service")
 
 
-def _send_sync(recipient: str, subject: str, html_body: str, text_body: str):
+def _send_sync(recipient: str, subject: str, html_body: str, text_body: str, attachment: bytes = None, attachment_name: str = None):
     host = os.environ.get("SMTP_HOST")
     port = int(os.environ.get("SMTP_PORT", "587"))
     username = os.environ.get("SMTP_USERNAME")
@@ -19,12 +20,18 @@ def _send_sync(recipient: str, subject: str, html_body: str, text_body: str):
         logger.info(f"[EMAIL-LOG-ONLY] To: {recipient} | Subject: {subject}\n{text_body}")
         return
 
-    message = MIMEMultipart("alternative")
+    message = MIMEMultipart("mixed")
     message["Subject"] = subject
     message["From"] = sender
     message["To"] = recipient
-    message.attach(MIMEText(text_body, "plain"))
-    message.attach(MIMEText(html_body, "html"))
+    alt = MIMEMultipart("alternative")
+    alt.attach(MIMEText(text_body, "plain"))
+    alt.attach(MIMEText(html_body, "html"))
+    message.attach(alt)
+    if attachment and attachment_name:
+        part = MIMEApplication(attachment, Name=attachment_name)
+        part["Content-Disposition"] = f'attachment; filename="{attachment_name}"'
+        message.attach(part)
 
     try:
         context = ssl.create_default_context()
@@ -38,10 +45,10 @@ def _send_sync(recipient: str, subject: str, html_body: str, text_body: str):
         logger.error(f"Email send failed to {recipient}: {e}")
 
 
-async def send_email(recipient: str, subject: str, html_body: str, text_body: str = ""):
+async def send_email(recipient: str, subject: str, html_body: str, text_body: str = "", attachment: bytes = None, attachment_name: str = None):
     import asyncio
     loop = asyncio.get_event_loop()
-    await loop.run_in_executor(None, _send_sync, recipient, subject, html_body, text_body or html_body)
+    await loop.run_in_executor(None, _send_sync, recipient, subject, html_body, text_body or html_body, attachment, attachment_name)
 
 
 def _wrap(title: str, body_html: str) -> str:
@@ -76,3 +83,8 @@ async def send_free_report_email(recipient: str, report_title: str):
 async def send_enquiry_ack(recipient: str, kind: str):
     html = _wrap("We received your enquiry", f"<p>Thank you for contacting Fiscal Metrics. Our {kind} team will respond shortly.</p>")
     await send_email(recipient, "We received your enquiry — Fiscal Metrics", html)
+
+
+async def send_invoice_email(recipient: str, invoice_number: str, report_title: str, pdf_bytes: bytes, filename: str):
+    html = _wrap("Your GST invoice", f"<p>Please find attached the GST invoice <strong>{invoice_number}</strong> for your purchase of <strong>{report_title}</strong>.</p><p>This invoice is also available anytime from your Order History.</p>")
+    await send_email(recipient, f"Invoice {invoice_number} — Fiscal Metrics", html, attachment=pdf_bytes, attachment_name=filename)

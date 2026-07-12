@@ -66,6 +66,14 @@ export default function AdminSettings() {
         <p className="text-xs text-fm-muted">Razorpay keys are configured via secure server-side environment variables and cannot be edited from this panel.</p>
       </Section>
 
+      <Section title="GST Invoicing">
+        <TextField label="Seller GSTIN" value={settings.seller_gstin} onChange={(v) => set("seller_gstin", v)} testId="settings-seller-gstin" />
+        <TextField label="Seller State (for CGST/SGST vs IGST)" value={settings.seller_state} onChange={(v) => set("seller_state", v)} testId="settings-seller-state" />
+        <TextField label="Seller Registered Address" value={settings.seller_address} onChange={(v) => set("seller_address", v)} testId="settings-seller-address" />
+        <TextField label="GST Rate (%)" type="number" value={settings.gst_rate} onChange={(v) => set("gst_rate", parseFloat(v) || 18)} testId="settings-gst-rate" />
+        <p className="text-xs text-fm-muted col-span-2">A GST tax invoice is generated automatically and emailed to the customer whenever a premium report purchase is captured. Set your real GSTIN here before going live — invoices generated before this is filled will show "Not configured".</p>
+      </Section>
+
       <button onClick={save} data-testid="save-settings-button" className="bg-fm-accent text-white font-semibold px-8 py-3 hover:bg-fm-accentDark">Save Settings</button>
     </div>
   );
