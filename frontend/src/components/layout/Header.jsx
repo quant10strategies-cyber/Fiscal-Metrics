@@ -3,17 +3,34 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Search, Menu, X, User } from "lucide-react";
 import { NAV_LINKS } from "@/constants/nav";
 import { useAuth } from "@/context/AuthContext";
+import api from "@/lib/api";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [logo, setLogo] = useState(null);
   const { user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
   }, [mobileOpen]);
+
+  useEffect(() => {
+    api.get("/settings/public").then((r) => {
+      setLogo(r.data.logo_header);
+      if (r.data.favicon) {
+        let link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = `${process.env.REACT_APP_BACKEND_URL}/api/media/file/${r.data.favicon}`;
+      }
+    }).catch(() => {});
+  }, []);
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -29,9 +46,13 @@ export default function Header() {
       <a href="#main-content" className="skip-link">Skip to content</a>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 lg:h-20">
         <Link to="/" data-testid="logo-link" className="flex items-center gap-2">
-          <span className="font-serif font-bold text-xl lg:text-2xl tracking-tight text-fm-ink">
-            FISCAL <span className="text-fm-accent">METRICS</span>
-          </span>
+          {logo ? (
+            <img src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${logo}`} alt="Fiscal Metrics" className="h-9 lg:h-11 w-auto" />
+          ) : (
+            <span className="font-serif font-bold text-xl lg:text-2xl tracking-tight text-fm-ink">
+              FISCAL <span className="text-fm-accent">METRICS</span>
+            </span>
+          )}
         </Link>
 
         <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">

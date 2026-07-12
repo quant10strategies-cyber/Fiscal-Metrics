@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
 import { FOOTER_LINKS } from "@/constants/nav";
 import api, { formatApiError } from "@/lib/api";
 import { toast } from "sonner";
@@ -9,6 +10,11 @@ export default function Footer() {
   const [name, setName] = useState("");
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [logo, setLogo] = useState(null);
+
+  useEffect(() => {
+    api.get("/settings/public").then((r) => setLogo(r.data.logo_footer)).catch(() => {});
+  }, []);
 
   const subscribe = async (e) => {
     e.preventDefault();
@@ -32,7 +38,11 @@ export default function Footer() {
     <footer className="bg-fm-ink text-white mt-24" data-testid="site-footer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-6 gap-10">
         <div className="md:col-span-2">
-          <span className="font-serif font-bold text-xl">FISCAL <span className="text-fm-accent">METRICS</span></span>
+          {logo ? (
+            <img src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${logo}`} alt="Fiscal Metrics" className="h-10 w-auto brightness-0 invert" />
+          ) : (
+            <span className="font-serif font-bold text-xl">FISCAL <span className="text-fm-accent">METRICS</span></span>
+          )}
           <p className="text-sm text-white/60 mt-4 leading-relaxed max-w-xs">
             Independent Fiscal and Institutional Intelligence. Research. Insight. Impact.
           </p>

@@ -59,13 +59,21 @@ export default function Home() {
             </div>
           </div>
           <div className="lg:col-span-5">
-            <div className="bg-fm-ink text-white p-10 aspect-square flex flex-col justify-between">
-              <span className="text-xs uppercase tracking-widest text-white/50">Institutional Research</span>
-              <div className="font-serif text-6xl lg:text-7xl leading-none">
-                FM<span className="text-fm-accent">.</span>
-              </div>
-              <div className="text-sm text-white/60 leading-relaxed">
-                Rigorous, editorial, data-led research on India&rsquo;s fiscal and institutional landscape.
+            <div className="relative aspect-square overflow-hidden">
+              <img
+                src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/1be78558-70d7-4733-926b-4d14ebde7a78`}
+                alt="Financial district skyline"
+                className="absolute inset-0 w-full h-full object-cover grayscale"
+              />
+              <div className="absolute inset-0 bg-fm-ink/80" />
+              <div className="relative h-full flex flex-col justify-between p-10 text-white">
+                <span className="text-xs uppercase tracking-widest text-white/60">Institutional Research</span>
+                <div className="font-serif text-6xl lg:text-7xl leading-none">
+                  FM<span className="text-fm-accent">.</span>
+                </div>
+                <div className="text-sm text-white/70 leading-relaxed">
+                  Rigorous, editorial, data-led research on India&rsquo;s fiscal and institutional landscape.
+                </div>
               </div>
             </div>
           </div>
@@ -79,7 +87,7 @@ export default function Home() {
           <div className="bg-white border border-fm-borderLight grid lg:grid-cols-2">
             <div className="aspect-[4/3] lg:aspect-auto bg-fm-bg flex items-center justify-center border-b lg:border-b-0 lg:border-r border-fm-borderLight">
               {featured.cover_image ? (
-                <img src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${featured.cover_image}`} alt={featured.alt_text || featured.title} className="w-full h-full object-cover" />
+                <img src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${featured.cover_image}`} alt={featured.alt_text || featured.title} className="w-full h-full object-cover grayscale" />
               ) : (
                 <span className="font-serif text-3xl text-fm-ink/15 px-10 text-center">{featured.title}</span>
               )}

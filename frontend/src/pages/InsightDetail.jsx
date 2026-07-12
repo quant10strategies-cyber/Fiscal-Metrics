@@ -49,7 +49,7 @@ export default function InsightDetail() {
         )}
 
         {article.featured_image && (
-          <img src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${article.featured_image}`} alt={article.image_alt_text || article.title} className="w-full aspect-[16/9] object-cover my-8" />
+          <img src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${article.featured_image}`} alt={article.image_alt_text || article.title} className="w-full aspect-[16/9] object-cover my-8 grayscale" />
         )}
 
         <div className="drop-cap prose prose-lg max-w-none leading-relaxed" data-testid="article-body" dangerouslySetInnerHTML={{ __html: article.body_html }} />

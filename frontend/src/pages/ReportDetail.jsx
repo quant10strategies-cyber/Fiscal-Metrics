@@ -97,7 +97,7 @@ export default function ReportDetail() {
 
           <div className="aspect-[16/9] bg-white border border-fm-borderLight flex items-center justify-center mb-10">
             {report.cover_image ? (
-              <img src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${report.cover_image}`} alt={report.alt_text || report.title} className="w-full h-full object-cover" />
+              <img src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/${report.cover_image}`} alt={report.alt_text || report.title} className="w-full h-full object-cover grayscale" />
             ) : (
               <span className="font-serif text-3xl text-fm-ink/15">{report.title}</span>
             )}
