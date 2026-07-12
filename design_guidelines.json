@@ -1,0 +1,149 @@
+{
+  "project_name": "Fiscal Metrics",
+  "theme": "Premium institutional-grade research publishing platform",
+  "design_direction": {
+    "vibe": "Credible, authoritative, analytical, rigorous, editorial, data-led, transparent.",
+    "avoid": [
+      "Oversized rounded cards",
+      "Pill-shaped elements (no rounded-full buttons or badges)",
+      "Cartoon icons",
+      "Colourful dashboards",
+      "Flashing tickers",
+      "Excessive animation or parallax",
+      "Full-screen video backgrounds",
+      "Generic handshake/business-team stock photos",
+      "Busy sidebars and cluttered interfaces",
+      "Gradients, glassmorphism, or neon colors",
+      "Blue, green, purple, yellow (Strictly forbidden)"
+    ]
+  },
+  "colors": {
+    "css_variables": {
+      "--background": "#F3F3F0",
+      "--surface": "#FFFFFF",
+      "--text-primary": "#111111",
+      "--accent": "#C8102E",
+      "--border-light": "#E5E5E3",
+      "--border-dark": "#111111",
+      "--text-muted": "#666666"
+    },
+    "usage_rules": {
+      "background": "Use #F3F3F0 for main page backgrounds.",
+      "surface": "Use #FFFFFF for cards, report containers, and sticky headers.",
+      "text": "Use #111111 for all primary typography. Use #666666 for metadata, dates, or disabled states.",
+      "accent": "Use #C8102E sparingly. Reserve for key actions (Primary CTAs), section markers, thin divider lines, active nav states, and premium indicators.",
+      "gradients": "FORBIDDEN. Do not use any gradients.",
+      "transparency": "Do not use completely transparent backgrounds over content. If overlapping, use solid #FFFFFF or #F3F3F0."
+    }
+  },
+  "typography": {
+    "fonts": {
+      "primary": "'Playfair Display', Georgia, 'Times New Roman', serif",
+      "secondary": "'Inter', system-ui, sans-serif (Restricted to numerical data tables, tiny metadata, and admin dashboard utility text only)"
+    },
+    "scale": {
+      "h1": "text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-none",
+      "h2": "text-3xl md:text-4xl font-semibold tracking-tight leading-tight",
+      "h3": "text-2xl md:text-3xl font-medium leading-snug",
+      "h4": "text-xl font-medium",
+      "body_large": "text-lg md:text-xl leading-relaxed",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm tracking-wide",
+      "eyebrow": "text-xs md:text-sm font-bold uppercase tracking-[0.15em]"
+    },
+    "styling": {
+      "editorial_feel": "Generous line spacing for body text. Clear numerical treatment. Restrained uppercase styling.",
+      "hierarchy": "Strong contrast between massive headings (Playfair) and functional metadata."
+    }
+  },
+  "spacing_and_grids": {
+    "spacing_scale": "Use generous spacing. Emphasize p-8, p-12, py-20, py-32 for sections.",
+    "grid_system": "Strong 12-column editorial grids. Use CSS Grid with gap-8 or gap-12.",
+    "borders": "Use strict structural lines. 1px solid #111111 for structural grids, 2px solid #C8102E for top section markers.",
+    "radius": "Use sharp corners (rounded-none) or extremely minimal rounding (rounded-sm). NO pill-shapes (rounded-full)."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#C8102E] text-white rounded-none px-6 py-3 font-medium hover:bg-[#A00D24] transition-colors",
+      "secondary": "bg-transparent border border-[#111111] text-[#111111] rounded-none px-6 py-3 font-medium hover:bg-[#111111] hover:text-white transition-colors",
+      "outline_accent": "bg-transparent border border-[#C8102E] text-[#C8102E] rounded-none px-6 py-3 font-medium hover:bg-[#C8102E] hover:text-white transition-colors"
+    },
+    "cards": {
+      "report_card": "bg-white p-6 border border-[#E5E5E3] hover:border-[#111111] transition-colors rounded-none flex flex-col gap-4 group cursor-pointer",
+      "insight_card": "bg-[#F3F3F0] p-6 border-t border-[#111111] rounded-none group",
+      "shadows": "Restrained. Use shadow-sm or no shadow (rely on borders instead)."
+    },
+    "access_badges": {
+      "Free": "border border-[#111111] text-[#111111] bg-transparent uppercase text-xs font-bold px-2 py-1 rounded-none",
+      "Premium": "bg-[#111111] text-white uppercase text-xs font-bold px-2 py-1 rounded-none",
+      "Members": "border border-[#666666] text-[#666666] bg-transparent uppercase text-xs font-bold px-2 py-1 rounded-none",
+      "Enterprise": "bg-[#C8102E] text-white uppercase text-xs font-bold px-2 py-1 rounded-none"
+    },
+    "navigation": {
+      "style": "Sticky desktop nav, solid white background border-b border-[#E5E5E3]. Must accommodate existing Fiscal Metrics logo.",
+      "links": "Must include 'Insights' (not 'Blog'). Active state uses a 2px bottom border of #C8102E."
+    },
+    "dividers": {
+      "standard": "1px solid #E5E5E3 or #111111",
+      "thematic": "2px solid #C8102E above major section titles (Editorial marker)"
+    }
+  },
+  "layouts": {
+    "homepage": {
+      "hero": {
+        "eyebrow": "INDEPENDENT FISCAL AND INSTITUTIONAL INTELLIGENCE",
+        "exact_copy": "Independent research on the forces shaping India's economic and institutional future. From tax policy, audit and cross-border regulation to sovereign risk, capital flows, global trade, fintech, ESG and professional services, Fiscal Metrics examines India through data, international comparisons and rigorous analytical frameworks.",
+        "ctas": "Primary: 'Explore Research', Secondary: 'Browse Reports'",
+        "visual": "Featured report cover, abstract institutional data composition, or minimalist research-themed visual. (No generic photos)."
+      },
+      "sections": [
+        "Featured Flagship Report",
+        "Latest Reports Grid (12+ cards)",
+        "8 Research Area Cards (Grid layout, heavily border-driven)",
+        "Research-in-Numbers Stats (Large typography, prominent data points)",
+        "Latest Insights (Insight cards)",
+        "Methodology Section (Text-heavy, editorial columns)",
+        "Enterprise Research CTA",
+        "Newsletter Subscription (Minimalist input)",
+        "Footer (Dense links, black background or light-grey with black text)"
+      ]
+    },
+    "report_library": "Sidebar with strict checkbox filters. Main area with pagination. List or grid toggle. Clear metadata (Date, Access Type, Category).",
+    "report_detail": "Editorial 2-column layout. Left: Sticky metadata, Author info, Access CTA (Free/Premium/Members/Enterprise). Right: Rich text abstract, key findings, large report cover image.",
+    "insight_article": "Rich content blocks. Massive Playfair Display headings. Drop caps for first letter. Pull quotes with thin red left border.",
+    "user_dashboard": "Clean list of downloaded library, orders, and saved reports. Minimalist table structures.",
+    "checkout_flow": "Razorpay integration. Step-by-step clean forms. Order summary in grey block.",
+    "admin_dashboard": "Clean, data-dense, non-flashy UI optimized for editors/accountants. Black/White/Grey monotone with red restricted to destructive actions or active tabs. Sticky table headers. Consistent with brand but highly functional."
+  },
+  "motion_and_interaction": {
+    "hover": "Premium, subtle. Color swaps (outline to solid), 1px borders darkening to black, image desaturation/saturation, slight transform (translate-x-1) on arrows. NO bouncy scales.",
+    "transitions": "Fast and crisp. 150ms to 200ms max. ease-in-out."
+  },
+  "accessibility": {
+    "contrast": "Ensure all text against #F3F3F0 or #FFFFFF meets WCAG AAA standards. Black and dark grey are safe.",
+    "focus_states": "Use strict outline: 2px solid #C8102E offset by 2px on focus-visible.",
+    "motion": "Respect prefers-reduced-motion."
+  },
+  "media_and_images": {
+    "rules": "No generic stock photos. Use abstract data visuals, minimalist institutional architecture (black and white), or editorial report covers.",
+    "image_urls": {
+      "hero_visual": "https://images.pexels.com/photos/17483870/pexels-photo-17483870.png",
+      "architectural_abstract": "https://images.unsplash.com/photo-1527576539890-dfa815648363?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwYXJjaGl0ZWN0dXJlJTIwYnVpbGRpbmclMjBibGFjayUyMHdoaXRlfGVufDB8fHx8MTc4MjY4NDk1MHww&ixlib=rb-4.1.0&q=85",
+      "architectural_abstract_2": "https://images.unsplash.com/photo-1569525987258-6aa03a5e4926?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwYXJjaGl0ZWN0dXJlJTIwYnVpbGRpbmclMjBibGFjayUyMHdoaXRlfGVufDB8fHx8MTc4MjY4NDk1MHww&ixlib=rb-4.1.0&q=85",
+      "editorial_texture": "https://images.unsplash.com/photo-1736248991839-67d11f7a5643",
+      "financial_report": "https://images.unsplash.com/photo-1618044733300-9472054094ee?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwxfHxmaW5hbmNpYWwlMjBkb2N1bWVudCUyMHJlcG9ydHxlbnwwfHx8fDE3ODI0OTExNDJ8MA&ixlib=rb-4.1.0&q=85"
+    }
+  },
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Strictly adhere to the exact color palette. Any deviation (adding blue, green, etc.) breaks the brand mandate.",
+    "DO NOT use pill-shaped elements. Use rounded-none or rounded-sm max for all components.",
+    "Ensure 'Playfair Display' is implemented correctly for headings.",
+    "All interactive elements MUST have data-testid attributes for testing.",
+    "Include the exact hero copy verbatim.",
+    "Implement Sonner toasts for notifications, styling them to match the square-edged, black/white/red aesthetic.",
+    "Never use completely transparent backgrounds over overlapping content; always rely on solid #F3F3F0 or #FFFFFF.",
+    "Build Shadcn components (if used) by heavily modifying their default styles (removing border-radius, stripping default Vercel look, ensuring strict adherence to the restricted color palette).",
+    "Include Razorpay placeholder UI for the checkout flow.",
+    "Admin dashboard must remain visually tied to the front end (strict, square, black/white/red) but optimized for dense data tables."
+  ]
+}
