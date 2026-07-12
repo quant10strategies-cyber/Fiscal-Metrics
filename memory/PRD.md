@@ -1,0 +1,51 @@
+# Fiscal Metrics — Product Requirements & Status Document
+
+## Original Problem Statement
+Build a complete, production-ready, institutional-grade research publishing platform "Fiscal Metrics" — public frontend, admin CMS for Reports & Insight Articles, free/paid report access via Razorpay, protected premium PDF downloads, SEO/sitemaps, role-based access, security hardening (MFA, rate limiting, input validation), analytics fields, custom domain support, backup docs, GitHub. Design must be institutional (Moody's/S&P Global/McKinsey quality bar) using ONLY light-grey (#F3F3F0)/white/black (#111111)/institutional red (#C8102E), Playfair Display serif. Exact hero copy mandated verbatim. Full spec covers 48 numbered sections (see original user message for verbatim requirements).
+
+## Architecture
+- **Backend**: FastAPI (Python), MongoDB (motor async driver), UUID string IDs (no raw ObjectId ever returned).
+- **Frontend**: React (CRA), react-router-dom, Tailwind, shadcn/ui, react-helmet-async for per-page SEO tags, sonner toasts.
+- **Auth**: JWT access (30 min) + refresh (7 day) tokens in httpOnly, SameSite=Lax cookies. bcrypt password hashing. TOTP MFA (pyotp) with recovery codes for admin-tier accounts.
+- **Payments**: Razorpay (test mode). Server creates order, verifies signature + independently fetches payment status, grants entitlement, webhook handler is idempotent (stores event IDs).
+- **Protected downloads**: HMAC-signed, short-lived (5 min), single-report-scoped tokens via `/api/downloads/signed/{token}`; entitlement re-verified at token-generation AND at file-serve time (defense in depth).
+- **Rate limiting**: slowapi on login, register, forgot-password, order-create, payment-verify, download-link, newsletter, contact, enterprise-enquiry.
+- **SEO**: Dynamic sitemap index + 5 sub-sitemaps + robots.txt served by backend at root paths, reverse-proxied from CRA dev server via `src/setupProxy.js` (http-proxy-middleware) so they resolve at the public root URL.
+- **RBAC**: 9 roles (super_admin, admin, editor, reviewer, author, finance_manager, support_manager, analyst, user) enforced server-side via FastAPI dependencies; no client-side-only checks.
+
+## Core Requirements (Static)
+See original problem statement (48 sections) for the complete binding specification — colour system, typography, navigation, all page inventories, CMS field lists, security controls, SEO requirements, testing/acceptance criteria.
+
+## What's Been Implemented (as of 2026-07-12)
+- Public site: Homepage (exact hero copy, featured report, 12 latest reports, 8 research areas, research-in-numbers, 6 latest insights, methodology, enterprise CTA, newsletter, footer), Research library with search/filters/sort/pagination, Report detail (access-aware CTAs), Insights list + detail with related-report banner, Research Areas + detail, Data & Indices, Team + Author detail, Enterprise enquiry form, Newsletter page, Contact, Global Search, Pricing, all legal/institutional pages (CMS-editable), 404.
+- Auth: Register, Email verification, Login (+MFA step-up), Forgot/Reset password, Logout, session cookies.
+- User account: Profile, Download Library (purchased + free), Saved Reports, Order History, Billing/GSTIN, password change, MFA info.
+- Payments: Razorpay order creation/verification, webhook handler (payment.captured/failed/refund), entitlements, order statuses.
+- Admin CMS: Dashboard (live stats), Reports CRUD (full field set: pricing, access type, key findings, headline stats, TOC, methodology, media uploads, display controls, SEO, workflow status incl. scheduled), Insight Articles CRUD (sanitized HTML body via bleach), Research Areas & Authors, Media Library with upload validation (extension allowlist, magic-byte/PIL verification, double-extension rejection, size limits, random filenames), Orders & Entitlements view, Users & Roles (super_admin only role changes), Pages (legal content CMS), Security (MFA setup/enable/disable, audit log viewer), Site Settings (branding/logos, contact, research-in-numbers, integrations placeholders for GA4/GSC/Bing/Clarity/Meta Pixel/LinkedIn — all disabled by default), Subscribers & Enquiries.
+- Security: bcrypt hashing, JWT httpOnly cookies, TOTP MFA w/ recovery codes, rate limiting on sensitive endpoints, server-side Pydantic validation with `extra="forbid"` (rejects unexpected fields), security headers middleware (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy), CORS allowlist via env, audit logging (logins, role changes, price changes, PDF replacements, MFA changes, settings changes), no hardcoded secrets (.env + .env.example).
+- Seed data: 8 research areas, 12 demonstration reports (mixed free/premium/members/enterprise), 3 insight articles, all legal pages, site settings — all clearly marked "Demonstration content — replace before publication."
+
+## Fixed During Build/Testing
+- 422 on `/api/reports` when year filter was an empty string (now accepts str, parses conditionally).
+- 500 on login due to raw ObjectId leaking into `public_user()` response (now stripped).
+- `/sitemap.xml` and `/robots.txt` unreachable at public root URL (ingress only forwards `/api/*`) — fixed via `frontend/src/setupProxy.js` reverse-proxying sitemap/robots paths to backend on :8001.
+- Admin login now redirects to `/admin` instead of `/account`.
+
+## Known Limitations / Backlog (P1/P2)
+- **P0 remaining**: `/robots.txt` is overridden by a platform-level "AI content signals" policy injected ahead of the app on `*.preview.emergentagent.com` domains — this is infrastructure-level, not app code, and is expected to resolve once a custom production domain is connected (per section 37 of spec).
+- **P1**: Article rich-text body is currently a plain HTML textarea (sanitized server-side with bleach) rather than a full WYSIWYG editor — functional CMS but not the richest editing UX.
+- **P1**: Membership ("Members Only") access type is architected (model field, "Coming Soon" UI) but billing is intentionally NOT activated per spec section 12.
+- **P1**: True SSR/SSG is not implemented (CRA is client-rendered); react-helmet-async provides per-page meta tags but initial HTML payload is minimal — recommend Next.js migration or a prerendering layer for stricter Google/Bing crawlability if organic SEO is business-critical.
+- **P2**: GitHub push, custom domain DNS binding, and formal security-audit findings table are documentation/ops tasks to complete via the platform's GitHub/Deploy UI (not code) — see Emergent's Save-to-GitHub and Deploy features.
+- **P2**: Automated malware scanning for uploads, IndexNow ping integration, image responsive-size/AVIF generation, and full WCAG 2.2 AA audit are not yet implemented.
+- **P2**: Backup/recovery is currently MongoDB's default persistence; formal automated daily encrypted backups with 30-day retention need to be configured at the infra layer.
+
+## Test Credentials
+See `/app/memory/test_credentials.md` — Super Admin (admin@fiscalmetrics.example) and Demo User (reader@fiscalmetrics.example / Reader@Demo2026). Razorpay Test Mode key rzp_test_TCZldrIqVYHgCj.
+
+## Next Action Items
+1. Complete a manual end-to-end Razorpay test payment (card 4111 1111 1111 1111) to visually confirm the success/library flow.
+2. Enable and test admin MFA login step-up in the browser.
+3. Replace demonstration report/article content with real research before any public launch.
+4. Connect custom domain + update `SITE_BASE_URL` env var; re-verify sitemap/robots on the new domain.
+5. Push repository to GitHub via Emergent's "Save to GitHub" and configure branch protection/secret scanning there.

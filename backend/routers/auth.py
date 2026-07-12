@@ -184,7 +184,7 @@ async def refresh_token_endpoint(request: Request, response: Response):
 
 
 @router.post("/forgot-password")
-@limiter.limit("5/hour")
+@limiter.limit("10/hour")
 async def forgot_password(request: Request, payload: ForgotPasswordIn):
     email = payload.email.lower()
     user = await db.users.find_one({"email": email})

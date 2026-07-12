@@ -17,21 +17,29 @@ export default function Login() {
 
   const redirectTo = location.state?.from?.pathname || new URLSearchParams(location.search).get("redirect") || "/account";
 
+  const postLoginRedirect = (result) => {
+    if (result.role && result.role !== "user" && redirectTo === "/account") {
+      navigate("/admin");
+    } else {
+      navigate(redirectTo);
+    }
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
       if (tempToken) {
-        await mfaLoginVerify(tempToken, mfaCode);
-        navigate(redirectTo);
+        const result = await mfaLoginVerify(tempToken, mfaCode);
+        postLoginRedirect(result);
         return;
       }
       const result = await login(email, password);
       if (result.mfa_required) {
         setTempToken(result.temp_token);
       } else {
-        navigate(redirectTo);
+        postLoginRedirect(result);
       }
     } catch (err) {
       setError(formatApiError(err.response?.data?.detail));
