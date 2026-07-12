@@ -38,7 +38,7 @@ async def dashboard(days: int = 30, user: dict = Depends(require_admin_tier())):
 
 @router.get("/users")
 async def list_users(user: dict = Depends(require_roles("super_admin", "admin"))):
-    users = [u async for u in db.users.find({}, {"_id": 0, "password_hash": 0, "mfa_secret": 0, "mfa_recovery_codes": 0})]
+    users = [u async for u in db.users.find({}, {"_id": 0, "password_hash": 0, "mfa_secret": 0, "mfa_recovery_codes": 0}).limit(500)]
     return users
 
 
@@ -70,17 +70,17 @@ async def list_entitlements(user: dict = Depends(require_roles("super_admin", "a
 
 @router.get("/newsletter-subscribers")
 async def list_subscribers(user: dict = Depends(require_admin_tier())):
-    return [s async for s in db.newsletter_subscribers.find({}, {"_id": 0}).sort([("subscribed_at", -1)])]
+    return [s async for s in db.newsletter_subscribers.find({}, {"_id": 0}).sort([("subscribed_at", -1)]).limit(500)]
 
 
 @router.get("/contact-enquiries")
 async def list_contact_enquiries(user: dict = Depends(require_admin_tier())):
-    return [c async for c in db.contact_enquiries.find({}, {"_id": 0}).sort([("created_at", -1)])]
+    return [c async for c in db.contact_enquiries.find({}, {"_id": 0}).sort([("created_at", -1)]).limit(500)]
 
 
 @router.get("/enterprise-enquiries")
 async def list_enterprise_enquiries(user: dict = Depends(require_admin_tier())):
-    return [e async for e in db.enterprise_enquiries.find({}, {"_id": 0}).sort([("created_at", -1)])]
+    return [e async for e in db.enterprise_enquiries.find({}, {"_id": 0}).sort([("created_at", -1)]).limit(500)]
 
 
 @router.get("/audit-logs")

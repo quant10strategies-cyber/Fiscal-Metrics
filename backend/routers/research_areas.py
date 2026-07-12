@@ -45,7 +45,7 @@ async def update_research_area(area_id: str, payload: ResearchAreaIn, user: dict
 
 @router.get("/authors")
 async def list_authors():
-    return [a async for a in db.authors.find({}, {"_id": 0})]
+    return [a async for a in db.authors.find({}, {"_id": 0}).limit(200)]
 
 
 @router.get("/authors/{slug}")

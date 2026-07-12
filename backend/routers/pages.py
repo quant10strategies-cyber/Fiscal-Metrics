@@ -16,7 +16,7 @@ DEFAULT_LEGAL_SLUGS = [
 
 @router.get("")
 async def list_pages(user: dict = Depends(require_admin_tier())):
-    return [p async for p in db.pages.find({}, {"_id": 0})]
+    return [p async for p in db.pages.find({}, {"_id": 0}).limit(200)]
 
 
 @router.get("/{slug}")

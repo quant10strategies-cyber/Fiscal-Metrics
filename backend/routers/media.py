@@ -117,7 +117,7 @@ async def get_file(media_id: str):
 
 @router.get("")
 async def list_media(user: dict = Depends(require_admin_tier())):
-    items = [m async for m in db.media.find({}, {"_id": 0}).sort([("uploaded_at", -1)])]
+    items = [m async for m in db.media.find({}, {"_id": 0}).sort([("uploaded_at", -1)]).limit(300)]
     for m in items:
         m["url"] = f"/api/media/file/{m['id']}"
     return items

@@ -32,7 +32,7 @@ async def list_articles(research_area: str = "", q: str = "", page: int = Query(
 
 @router.get("/admin-list")
 async def admin_list_articles(user: dict = Depends(require_admin_tier())):
-    cursor = db.articles.find({}, {"_id": 0}).sort([("created_at", -1)])
+    cursor = db.articles.find({}, {"_id": 0}).sort([("created_at", -1)]).limit(500)
     return {"items": [a async for a in cursor]}
 
 
