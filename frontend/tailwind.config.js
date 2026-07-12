@@ -7,12 +7,25 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        serif: ["'Playfair Display'", "Georgia", "'Times New Roman'", "serif"],
+        sans: ["'Inter'", "system-ui", "sans-serif"],
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
       },
       colors: {
+        fm: {
+          bg: '#F3F3F0',
+          surface: '#FFFFFF',
+          ink: '#111111',
+          accent: '#C8102E',
+          accentDark: '#A00D24',
+          borderLight: '#E5E5E3',
+          muted: '#666666',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

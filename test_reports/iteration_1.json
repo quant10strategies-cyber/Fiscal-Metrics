@@ -1,0 +1,63 @@
+{
+  "summary": "First-iteration comprehensive test of Fiscal Metrics platform. Backend: 45/48 pytest tests passed (94%). Frontend: homepage, login, demo user flow, admin dashboard, report detail (free + premium), and Razorpay checkout initialization all verified working. Critical Razorpay order-create hits Razorpay Test API successfully. Premium download entitlement correctly enforced (403 without purchase). Malicious file uploads (.php.jpg, .exe, fake PDF) all rejected. Admin RBAC enforced (demo user 403 on all /api/admin/*, redirected on /admin route). MFA setup endpoint present. Only 3 backend failures — all the same real critical SEO ingress bug (see below).",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/robots.txt, /sitemap.xml, /sitemap-pages.xml, /sitemap-reports.xml, /sitemap-insights.xml, /sitemap-research-areas.xml, /sitemap-authors.xml",
+        "issue": "All SEO endpoints are DEFINED in backend routers/seo.py at ROOT paths (no /api prefix), but the Kubernetes ingress rule routes every non-/api path to the React frontend. Result: at the public URL, /sitemap.xml returns the React SPA HTML shell, and /robots.txt returns a static file from the frontend (an unrelated 'content signals' text) — NOT the backend's robots content. Backend works internally on localhost:8001 (curl confirms text/plain robots + XML sitemap) but is UNREACHABLE externally. Search engines will not be able to fetch the sitemap or the proper robots.txt. Fix: either (a) mount these routes under /api/seo/... and serve them there, plus place a static frontend/public/robots.txt and frontend/public/sitemap.xml that redirect/fetch, OR (b) update ingress to route /robots.txt and /sitemap*.xml to backend, OR (c) generate static robots.txt/sitemap files into frontend/public at build/seed time.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/auth/forgot-password",
+        "issue": "Rate limited to 5/hour — makes production password-reset flow easy to exhaust for a real user. Consider raising to 10-20/hour or per-IP separate from per-email."
+      },
+      {
+        "endpoint": "/api/auth/login",
+        "issue": "IP-based rate limit is 20/15 minutes while lockout threshold is 5 failed attempts — testing 5-fail lockout can be masked by rate-limit 429 first (still safe, both effectively lock). Not a bug, just note."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Admin login redirect",
+        "issue": "After logging in as admin at /login, user is redirected to /account (same as normal users) rather than /admin. Not a security issue (RBAC works), but a UX polish item — admins should land on /admin dashboard directly.",
+        "affected_selectors": ["login-submit-button"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "CRITICAL FIX: Make /robots.txt and /sitemap*.xml reachable at public URL. Recommended approach: create frontend/public/robots.txt (static) and generate a static sitemap.xml/sitemap-*.xml at seed time OR reverse-proxy these paths to backend via ingress rewrite. Without this, all SEO indexing goals in the spec are silently broken.",
+    "Consider raising /api/auth/forgot-password rate limit from 5/hour to a more usable value with a separate per-IP+per-email counter.",
+    "After admin login, redirect to /admin instead of /account (currently both roles land on /account)."
+  ],
+  "critical_code_review_comments": [
+    "SEO router mounts routes at root path (no /api prefix) but ingress only forwards /api/* to backend — architecture mismatch that fully disables sitemap/robots for search engines.",
+    "seed_data.py + admin@fiscalmetrics.example password works (bcrypt $2b$ verified via login). Login test confirms httpOnly access_token + refresh_token cookies set correctly.",
+    "public_user() correctly strips _id, password_hash, mfa_secret, mfa_secret_pending, mfa_recovery_codes from response — verified.",
+    "Media upload security: safe_ext() correctly rejects double-extensions like .php.jpg; PDF magic-byte check (%PDF-) verified; PIL image verification enforced. All 3 malicious upload tests pass.",
+    "Razorpay create-order endpoint properly rejects: unauthenticated (401), free-report purchase attempts (400), already-owned reports (400). Signature verification uses official razorpay SDK utility (correct).",
+    "Signed download token verification correctly rejects tampered/expired tokens (403). Premium PDF endpoint double-checks entitlement even after signature verification — good defense in depth.",
+    "Rate limiting is applied to critical endpoints (login, register, forgot-password, order create, download-link). Values may need tuning.",
+    "Article rich-text editor is a plain textarea with server-side bleach sanitization (per E1 note) — acceptable limitation.",
+    "Session-scoped requests.Session in original tests caused false failures across parallel workers — fixed in test file to use function-scoped fixture."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (created)"
+  ],
+  "success_rate": {"backend": "94% (45/48, 3 SEO failures are the same root cause)", "frontend": "~95% (all critical flows working; admin login redirect is minor UX)"},
+  "test_credentials": "Admin admin@fiscalmetrics.example / FmXxBLf9OaUgSPG6sS!9 (from backend/.env ADMIN_PASSWORD). Demo reader@fiscalmetrics.example / Reader@Demo2026. Both working.",
+  "seed_data_creation": "Used existing seeded data (12 reports, 3 articles, 8 research areas). No additional seeding needed. Test-created data uses TEST_ prefix for cleanup.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest suite at /app/backend/tests/backend_test.py covers auth, reports, downloads, orders, admin, SEO, search, forms, media security. Uses function-scoped api fixture to avoid parallel-worker cookie pollution. Razorpay tests only validate order-creation (server side); full payment capture would require simulating Razorpay's client SDK response with valid signature (not feasible from automation without their test dashboard). MFA enable/disable and rate-limit brute-force tests were not implemented to avoid polluting real admin state / rate-limit counters; verify manually via browser if needed. Only real backend bug: SEO endpoints unreachable at public URL (ingress routing issue). Frontend smoke tests confirmed homepage hero eyebrow, 12 report cards, 8 research areas, admin dashboard with real stats, checkout page with Razorpay CTA all working.",
+  "rca_of_the_issue": "SEO endpoints (robots.txt, sitemap*.xml) are declared in /app/backend/routers/seo.py at root paths (no /api prefix). The Kubernetes ingress in this environment forwards ONLY /api/* to the backend on port 8001; every other path goes to the React frontend on port 3000. Verified by curl: `curl localhost:8001/sitemap.xml` returns valid XML, but `curl https://<public>/sitemap.xml` returns the SPA index.html. The frontend also serves a Cloudflare-style 'AI content signals' robots.txt from its public/ folder that overrides what would come from the backend. Mitigation options: (a) generate real robots.txt + sitemap files into frontend/public/ during seed/build; (b) proxy these specific paths through the frontend dev-server to backend; (c) move backend routes under /api/seo/sitemap.xml and place tiny static shim files in frontend/public that fetch or redirect."
+}
