@@ -68,7 +68,12 @@ export default function Home() {
               <div className="absolute inset-0 bg-fm-ink/80" />
               <div className="relative h-full flex flex-col justify-between p-10 text-white">
                 <span className="text-xs uppercase tracking-widest text-white/60">Institutional Research</span>
-                <div className="font-serif text-6xl lg:text-7xl leading-none">
+                <div className="font-serif text-6xl lg:text-7xl leading-none flex items-center gap-3">
+                  <img
+                    src={`${process.env.REACT_APP_BACKEND_URL}/api/media/file/31fb9ab7-97f2-4be7-98e2-20531e79c824`}
+                    alt=""
+                    className="h-12 lg:h-14 w-auto"
+                  />
                   FM<span className="text-fm-accent">.</span>
                 </div>
                 <div className="text-sm text-white/70 leading-relaxed">
