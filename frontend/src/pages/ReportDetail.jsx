@@ -4,6 +4,7 @@ import api, { formatApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import SEO from "@/components/seo/SEO";
 import AccessBadge from "@/components/site/AccessBadge";
+import ShareBar from "@/components/site/ShareBar";
 import { toast } from "sonner";
 import { Download, FileText, ShieldCheck } from "lucide-react";
 
@@ -84,7 +85,7 @@ export default function ReportDetail() {
 
   return (
     <div data-testid="report-detail-page">
-      <SEO title={report.title} description={report.seo?.meta_description || report.short_excerpt} canonical={`/research/${report.slug}`} ogImage={report.social_image} type="article" noindex={report.seo?.noindex} />
+      <SEO title={report.title} description={report.seo?.meta_description || report.short_excerpt} canonical={`/research/${report.slug}`} ogImage={report.social_image || report.cover_image} type="article" noindex={report.seo?.noindex} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid lg:grid-cols-[1fr_340px] gap-12">
         <div>
           <nav className="text-xs text-fm-muted mb-4" aria-label="Breadcrumb">
@@ -93,6 +94,7 @@ export default function ReportDetail() {
           <span className="text-xs font-bold uppercase tracking-widest text-fm-accent">{(report.primary_research_area || "").replace(/-/g, " ")}</span>
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl mt-3 leading-tight" data-testid="report-title">{report.title}</h1>
           {report.subtitle && <p className="text-lg text-fm-muted mt-3">{report.subtitle}</p>}
+          <ShareBar url={`${process.env.REACT_APP_BACKEND_URL}/research/${report.slug}`} title={report.title} />
           <div className="editorial-divider my-6" />
 
           <div className="aspect-[16/9] bg-white border border-fm-borderLight flex items-center justify-center mb-10">

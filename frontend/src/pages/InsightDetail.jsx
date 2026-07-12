@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import api from "@/lib/api";
 import SEO from "@/components/seo/SEO";
 import AccessBadge from "@/components/site/AccessBadge";
+import ShareBar from "@/components/site/ShareBar";
 
 export default function InsightDetail() {
   const { slug } = useParams();
@@ -29,7 +30,7 @@ export default function InsightDetail() {
 
   return (
     <div data-testid="insight-detail-page">
-      <SEO title={article.title} description={article.seo?.meta_description || article.excerpt} canonical={`/insights/${article.slug}`} ogImage={article.social_image} type="article" noindex={article.seo?.noindex} />
+      <SEO title={article.title} description={article.seo?.meta_description || article.excerpt} canonical={`/insights/${article.slug}`} ogImage={article.social_image || article.featured_image} type="article" noindex={article.seo?.noindex} />
       <article className="max-w-3xl mx-auto px-4 sm:px-6 py-14">
         <nav className="text-xs text-fm-muted mb-4"><Link to="/insights" className="hover:text-fm-accent">Insights</Link> / <span>{article.title}</span></nav>
         <span className="text-xs font-bold uppercase tracking-widest text-fm-accent">{(article.research_area || "").replace(/-/g, " ")}</span>
@@ -40,6 +41,7 @@ export default function InsightDetail() {
           <span>{article.publication_date && new Date(article.publication_date).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}</span>
           <span>·</span><span>{article.reading_time} min read</span>
         </div>
+        <ShareBar url={`${process.env.REACT_APP_BACKEND_URL}/insights/${article.slug}`} title={article.title} />
 
         {report && (
           <div className="bg-white border-l-4 border-fm-accent p-5 my-8" data-testid="related-report-banner">
