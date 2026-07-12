@@ -9,6 +9,7 @@ export default function AdminSettings() {
   useEffect(() => { load(); }, []);
 
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
+  const setSocialLink = (platform, v) => setSettings((s) => ({ ...s, social_links: { ...(s.social_links || {}), [platform]: v } }));
 
   const save = async () => {
     await api.put("/admin/settings", settings);
@@ -36,6 +37,12 @@ export default function AdminSettings() {
         <TextField label="Contact Email" value={settings.contact_email} onChange={(v) => set("contact_email", v)} testId="settings-contact-email" />
         <TextField label="Contact Phone" value={settings.contact_phone} onChange={(v) => set("contact_phone", v)} testId="settings-contact-phone" />
         <TextField label="Contact Address" value={settings.contact_address} onChange={(v) => set("contact_address", v)} testId="settings-contact-address" />
+      </Section>
+
+      <Section title="Social Media">
+        <TextField label="X (Twitter) Profile URL" value={settings.social_links?.x} onChange={(v) => setSocialLink("x", v)} testId="settings-social-x-url" />
+        <TextField label="LinkedIn Company Page URL" value={settings.social_links?.linkedin} onChange={(v) => setSocialLink("linkedin", v)} testId="settings-social-linkedin-url" />
+        <p className="text-xs text-fm-muted col-span-2">These links power the "Follow us" icons in the site footer — leave blank to hide an icon.</p>
       </Section>
 
       <Section title="Research in Numbers (Demonstration Values)">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
+import { Linkedin, X as XIcon } from "lucide-react";
 import { FOOTER_LINKS } from "@/constants/nav";
 import api, { formatApiError } from "@/lib/api";
 import { toast } from "sonner";
@@ -11,9 +12,13 @@ export default function Footer() {
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [logo, setLogo] = useState(null);
+  const [socialLinks, setSocialLinks] = useState({});
 
   useEffect(() => {
-    api.get("/settings/public").then((r) => setLogo(r.data.logo_footer)).catch(() => {});
+    api.get("/settings/public").then((r) => {
+      setLogo(r.data.logo_footer);
+      setSocialLinks(r.data.social_links || {});
+    }).catch(() => {});
   }, []);
 
   const subscribe = async (e) => {
@@ -46,6 +51,20 @@ export default function Footer() {
           <p className="text-sm text-white/60 mt-4 leading-relaxed max-w-xs">
             Independent Fiscal and Institutional Intelligence. Research. Insight. Impact.
           </p>
+          {(socialLinks.x || socialLinks.linkedin) && (
+            <div className="flex items-center gap-3 mt-5" data-testid="footer-social-links">
+              {socialLinks.x && (
+                <a href={socialLinks.x} target="_blank" rel="noopener noreferrer" aria-label="Follow us on X" title="Follow us on X" data-testid="footer-social-x-link" className="w-9 h-9 flex items-center justify-center border border-white/25 hover:border-fm-accent hover:text-fm-accent transition-colors">
+                  <XIcon size={15} />
+                </a>
+              )}
+              {socialLinks.linkedin && (
+                <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Follow us on LinkedIn" title="Follow us on LinkedIn" data-testid="footer-social-linkedin-link" className="w-9 h-9 flex items-center justify-center border border-white/25 hover:border-fm-accent hover:text-fm-accent transition-colors">
+                  <Linkedin size={15} />
+                </a>
+              )}
+            </div>
+          )}
           <form onSubmit={subscribe} className="mt-6" data-testid="footer-newsletter-form">
             <label className="text-xs uppercase tracking-widest text-white/50">Newsletter</label>
             <div className="flex flex-col gap-2 mt-2">
