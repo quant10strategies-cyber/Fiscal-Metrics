@@ -90,7 +90,7 @@ async def list_audit_logs(user: dict = Depends(require_roles("super_admin", "adm
 
 @router.get("/settings")
 async def get_settings(user: dict = Depends(require_admin_tier())):
-    settings = await db.site_settings.find_one({"id": "singleton"}, {"_id": 0})
+    settings = await db.site_settings.find_one({"id": "singleton"}, {"_id": 0, "id": 0})
     return settings or {}
 
 
@@ -99,4 +99,4 @@ async def update_settings(payload: SiteSettingsIn, user: dict = Depends(require_
     data = {k: v for k, v in payload.model_dump().items() if v is not None}
     await db.site_settings.update_one({"id": "singleton"}, {"$set": data}, upsert=True)
     await log_action(user["id"], "settings_updated", "site_settings", "singleton", {"fields": list(data.keys())})
-    return await db.site_settings.find_one({"id": "singleton"}, {"_id": 0})
+    return await db.site_settings.find_one({"id": "singleton"}, {"_id": 0, "id": 0})

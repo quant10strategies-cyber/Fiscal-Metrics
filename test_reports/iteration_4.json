@@ -1,0 +1,26 @@
+{
+  "summary": "Browser-driven verification of the Admin Settings 422 fix (leaking 'id' field in GET /api/admin/settings). Confirmed bug is fully resolved: PUT /api/admin/settings now returns 200, 'Settings saved.' toast displays with no runtime/console error, GST Invoicing fields (seller_gstin, seller_state, seller_address, gst_rate) persist correctly across page reload, other sections (Contact Email) also save successfully confirming the fix applies to the whole settings object, and GET /api/admin/settings response no longer contains an 'id' key. Public site (/api/settings/public, homepage) unaffected - site name, logo, tagline render correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Fix is minimal and correct: excluding 'id': 0 in both find_one projections (GET and PUT return statement) in /app/backend/routers/admin.py prevents the raw mongo 'id' singleton field from ever being sent to frontend, eliminating the round-trip 422.",
+    "No frontend changes were needed since the bug was purely a backend response-shape leak; AdminSettings.jsx's pattern of PUT-ing the entire GET'd state object is still fragile long-term (any future extra field added to the mongo doc but not in SiteSettingsIn will reproduce this class of bug) - consider allowlisting fields in payload before PUT as a defensive measure, though not required now."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin@fiscalmetrics.example / value from backend/.env ADMIN_PASSWORD - login flow via /login?redirect=/admin worked fine",
+  "seed_data_creation": "None - reused existing site_settings singleton doc, overwrote seller_gstin/seller_state/seller_address/gst_rate and contact_email as instructed (safe to overwrite)",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "GST Invoicing save flow and general Save Settings flow on /admin/settings fully verified working via browser (not just curl). No outstanding issues found in this fix. Admin login via /login?redirect=/admin (not /admin/login directly) is the working flow - consistent with iteration_3 findings.",
+  "rca_of_the_issue": "Confirmed root cause as described: GET /api/admin/settings previously excluded only '_id' but not the app-level 'id': 'singleton' field, so frontend round-tripped 'id' back on PUT, and SiteSettingsIn's extra='forbid' rejected it with 422. Fix adds 'id': 0 to both find_one() projections in admin.py GET and PUT-response paths. Verified via network tab that response object now has no 'id' key and PUT returns 200."
+}
