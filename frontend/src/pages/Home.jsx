@@ -74,7 +74,7 @@ export default function Home() {
                     alt=""
                     className="h-12 lg:h-14 w-auto"
                   />
-                  FM<span className="text-fm-accent">.</span>
+                  F<span className="text-fm-accent">M</span><span className="text-orange-500">.</span>
                 </div>
                 <div className="text-sm text-white/70 leading-relaxed">
                   Rigorous, editorial, data-led research on India&rsquo;s fiscal and institutional landscape.
