@@ -25,6 +25,11 @@ See original problem statement (48 sections) for the complete binding specificat
 - Security: bcrypt hashing, JWT httpOnly cookies, TOTP MFA w/ recovery codes, rate limiting on sensitive endpoints, server-side Pydantic validation with `extra="forbid"` (rejects unexpected fields), security headers middleware (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy), CORS allowlist via env, audit logging (logins, role changes, price changes, PDF replacements, MFA changes, settings changes), no hardcoded secrets (.env + .env.example).
 - Seed data: 8 research areas, 12 demonstration reports (mixed free/premium/members/enterprise), 3 insight articles, all legal pages, site settings — all clearly marked "Demonstration content — replace before publication."
 
+## Fixed During Build/Testing (2026-07-12, this session)
+- GST Invoice Generation module verified end-to-end via real Razorpay test payment: PDF generation (ReportLab), tax calc (CGST/SGST vs IGST), invoice numbering (FM/2026-27/NNNNN), auto-email on payment.captured, download endpoints (user + admin), and ownership/RBAC security checks — all passed.
+- Root-caused and fixed invoice email delivery failure: `SMTP_PASSWORD` in backend `.env` was a raw Gmail account password (535 auth error); replaced with a proper Gmail App Password. Emails now send successfully.
+- Favicon updated: cropped the circular spiral mark out of the uploaded logo PNG (excluding "FISCAL METRICS" text), generated favicon.ico/16x16/32x32/apple-touch-icon, added static `<link rel="icon">` tags to `frontend/public/index.html`, and updated `site_settings.favicon` (served dynamically via Header.jsx) to the same cropped mark — previously it pointed at the full wide logo lockup.
+
 ## Fixed During Build/Testing
 - 422 on `/api/reports` when year filter was an empty string (now accepts str, parses conditionally).
 - 500 on login due to raw ObjectId leaking into `public_user()` response (now stripped).
@@ -44,8 +49,8 @@ See original problem statement (48 sections) for the complete binding specificat
 See `/app/memory/test_credentials.md` — Super Admin (admin@fiscalmetrics.example) and Demo User (reader@fiscalmetrics.example / Reader@Demo2026). Razorpay Test Mode key rzp_test_TCZldrIqVYHgCj.
 
 ## Next Action Items
-1. Complete a manual end-to-end Razorpay test payment (card 4111 1111 1111 1111) to visually confirm the success/library flow.
-2. Enable and test admin MFA login step-up in the browser.
-3. Replace demonstration report/article content with real research before any public launch.
-4. Connect custom domain + update `SITE_BASE_URL` env var; re-verify sitemap/robots on the new domain.
-5. Push repository to GitHub via Emergent's "Save to GitHub" and configure branch protection/secret scanning there.
+1. WYSIWYG rich-text editor for CMS (Articles/Reports) — replace raw HTML textarea (P1).
+2. Connect custom domain `fiscalmetrics.in` + update `SITE_BASE_URL` env var once DNS is pointed; re-verify sitemap/robots (blocked on user DNS action).
+3. Push repository to GitHub via Emergent's "Save to GitHub".
+4. GA4/Meta Pixel/Clarity integration fields, automated backups, upload malware scanning, IndexNow, WCAG 2.2 AA audit (P2 backlog).
+5. Replace demonstration report/article content with real research before public launch.
