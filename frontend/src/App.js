@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster } from "sonner";
 import "@/App.css";
@@ -95,6 +95,7 @@ function AppRoutes() {
       <Route path="/payment-pending" element={<PublicLayout><PaymentResult status="pending" /></PublicLayout>} />
       <Route path="/payment-failure" element={<PublicLayout><PaymentResult status="failure" /></PublicLayout>} />
 
+      <Route path="/admin/login" element={<Navigate to="/login?redirect=/admin" replace />} />
       <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
       <Route path="/admin/reports" element={<AdminRoute><AdminReports /></AdminRoute>} />
       <Route path="/admin/reports/new" element={<AdminRoute><AdminReportEditor /></AdminRoute>} />
